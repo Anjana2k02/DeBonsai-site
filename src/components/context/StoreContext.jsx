@@ -1,63 +1,107 @@
 import { createContext, useEffect, useState } from "react";
-export const StoreContext = createContext(null)
+import supabase from "../../lib/supabaseClient";
 
+export const StoreContext = createContext(null);
 
 const StoreContextProvider = (props) => {
-    const [plantList, setPlantList] = useState([])
-    const [loadingPlants, setLoadingPlants] = useState(true)
-    const [plantError, setPlantError] = useState("")
+    const [plantList, setPlantList] = useState([]);
+    const [loadingPlants, setLoadingPlants] = useState(true);
+    const [plantError, setPlantError] = useState("");
 
+    const [categoryList, setCategoryList] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(true);
+    const [categoryError, setCategoryError] = useState("");
+
+    // Fetch plants with their category data
     useEffect(() => {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || ""
-        const plantsPath = import.meta.env.VITE_PLANTS_ENDPOINT || "/api/plants"
-        const controller = new AbortController()
+        let isMounted = true;
 
         const loadPlants = async () => {
             try {
-                setLoadingPlants(true)
-                setPlantError("")
+                setLoadingPlants(true);
+                setPlantError("");
 
-                const response = await fetch(`${apiBaseUrl}${plantsPath}`, {
-                    signal: controller.signal,
-                })
+                const { data, error } = await supabase
+                    .from("plants")
+                    .select("*, categories(*)")
+                    .order("created_at", { ascending: false });
 
-                if (!response.ok) {
-                    throw new Error(`Failed to load plants (${response.status})`)
+                if (error) throw error;
+
+                if (isMounted) {
+                    setPlantList(data || []);
                 }
-
-                const payload = await response.json()
-                const nextPlants = Array.isArray(payload)
-                    ? payload
-                    : Array.isArray(payload?.data)
-                        ? payload.data
-                        : []
-
-                setPlantList(nextPlants)
             } catch (error) {
-                if (error.name !== "AbortError") {
-                    setPlantError(error.message || "Failed to load plants")
-                    setPlantList([])
+                if (isMounted) {
+                    setPlantError(error.message || "Failed to load plants");
+                    setPlantList([]);
                 }
             } finally {
-                setLoadingPlants(false)
+                if (isMounted) {
+                    setLoadingPlants(false);
+                }
             }
-        }
+        };
 
-        loadPlants()
+        loadPlants();
 
-        return () => controller.abort()
-    }, [])
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    // Fetch categories
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadCategories = async () => {
+            try {
+                setLoadingCategories(true);
+                setCategoryError("");
+
+                const { data, error } = await supabase
+                    .from("categories")
+                    .select("*")
+                    .order("name", { ascending: true });
+
+                if (error) throw error;
+
+                if (isMounted) {
+                    setCategoryList(data || []);
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setCategoryError(error.message || "Failed to load categories");
+                    setCategoryList([]);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoadingCategories(false);
+                }
+            }
+        };
+
+        loadCategories();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     const contextValue = {
         plantList,
         loadingPlants,
         plantError,
-    }
+        categoryList,
+        loadingCategories,
+        categoryError,
+    };
+
     return (
         <StoreContext.Provider value={contextValue}>
             {props.children}
         </StoreContext.Provider>
-    )
-}
+    );
+};
 
-export default StoreContextProvider
+export default StoreContextProvider;

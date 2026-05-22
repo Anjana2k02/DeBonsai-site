@@ -1,32 +1,35 @@
 import React, { useState } from 'react';
-import './Navbar.css';
-import { assets } from '../../assets/assets';
 import { Link } from 'react-router-dom';
 
-const Navbar = ({ setShowLogin }) => {
+const Navbar = () => {
     const [menu, setMenu] = useState("home");
 
+    const linkClass = (name) =>
+        `text-[15px] pb-0.5 border-b-2 transition-colors duration-200 ${
+            menu === name
+                ? 'text-green-600 font-semibold border-green-600'
+                : 'text-gray-500 font-medium border-transparent hover:text-green-600'
+        }`;
+
     return (
-        <div className='navbar'>
-            <img src={assets.logo} alt="Logo" className="logo" />
-            <ul className='navbar-menu'>
+        <div className="flex justify-between items-center px-8 py-4 bg-[#faf5ec]/90 backdrop-blur-md border border-[#e8ddd0]/70 rounded-2xl sticky top-5 z-50 shadow-sm mt-4 transition-all">
+            <span className="text-[22px] font-extrabold text-gray-900 tracking-tight cursor-pointer select-none hover:text-green-600 transition-colors duration-200">
+                De Bonsai
+            </span>
+            <ul className="hidden sm:flex list-none items-center gap-9">
                 <li>
-                    <Link to='/' onClick={() => setMenu("home")} className={menu === "home" ? "active" : ""}>Home</Link>
+                    <Link to='/' onClick={() => setMenu("home")} className={linkClass("home")}>Home</Link>
                 </li>
                 <li>
-                    <a href='#explore-menu' onClick={() => setMenu("menu")} className={menu === "menu" ? "active" : ""}>Menu</a>
+                    <a href='#display' onClick={() => setMenu("menu")} className={linkClass("menu")}>Collection</a>
                 </li>
                 <li>
-                    <a href='#instructions' onClick={() => setMenu("instructions")} className={menu === "instructions" ? "active" : ""}>Instructions</a>
+                    <a href='#instructions' onClick={() => setMenu("instructions")} className={linkClass("instructions")}>Care Guide</a>
                 </li>
                 <li>
-                    <a href='#footer' onClick={() => setMenu("contact-us")} className={menu === "contact-us" ? "active" : ""}>Contact Us</a>
+                    <a href='#footer' onClick={() => setMenu("contact-us")} className={linkClass("contact-us")}>Contact</a>
                 </li>
             </ul>
-            <div className="navbar-right">
-                <img src={assets.search_icon} alt="Search Icon" />
-                <button onClick={() => setShowLogin(true)}>Sign In</button>
-            </div>
         </div>
     );
 };

@@ -1,125 +1,117 @@
-/* Base styles for the navbar */
+/* ================================================
+   NAVBAR
+   ================================================ */
 .navbar {
-    padding: 20px 0px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.4s ease; /* Smooth transition for all properties */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 20px;
+  position: sticky;
+  top: 20px;
+  z-index: 1000;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-top: 16px;
+  margin-bottom: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.navbar .logo {
-    width: 150px;
-    transition: width 0.4s ease; /* Smooth transition for logo width */
+.navbar-brand {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  user-select: none;
+}
+
+.navbar-brand:hover {
+  color: #16a34a;
 }
 
 .navbar-menu {
-    display: flex;
-    list-style: none;
-    gap: 20px;
-    color: #49557e;
-    font-size: 18px;
-    transition: gap 0.4s ease, font-size 0.4s ease; /* Smooth transition for menu spacing and font size */
+  display: flex;
+  list-style: none;
+  align-items: center;
+  gap: 36px;
 }
 
-.navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-    transition: gap 0.4s ease; /* Smooth transition for spacing */
+.navbar-menu li {
+  position: relative;
 }
 
-.navbar button {
-    background: transparent;
-    font-size: 16px;
-    color: #49557e;
-    border: 1px solid tomato;
-    padding: 10px 30px;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: background 0.4s ease, color 0.4s ease, padding 0.4s ease; /* Smooth transition for button properties */
+.navbar-menu li a {
+  font-size: 15px;
+  font-weight: 500;
+  color: #4b5563;
+  padding: 6px 2px;
+  transition: color 0.2s ease;
+  position: relative;
 }
 
-.navbar button:hover {
-    background: tomato;
-    color: white;
+.navbar-menu li a:hover {
+  color: #16a34a;
 }
 
-.navbar .active {
-    padding-bottom: 2px;
-    border-bottom: 2px solid #49557e;
+.navbar-menu li a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #16a34a;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 2px;
 }
 
-.navbar li {
-    cursor: pointer;
+.navbar-menu li a.active {
+  color: #16a34a;
+  font-weight: 600;
 }
 
-/* Media query for 1050px */
+.navbar-menu li a.active::after {
+  width: 100%;
+}
+
+/* ---- Responsive Design ---- */
 @media (max-width: 1050px) {
-    .navbar {
-        padding: 18px 0px;
-    }
-    .navbar .logo {
-        width: 140px;
-    }
-    .navbar-menu {
-        gap: 18px;
-        font-size: 17px;
-    }
-    .navbar-right {
-        gap: 35px;
-    }
-    .navbar button {
-        padding: 9px 28px;
-        font-size: 15px;
-    }
+  .navbar {
+    padding: 14px 24px;
+    top: 15px;
+  }
+  .navbar-menu {
+    gap: 24px;
+  }
 }
 
-/* Media query for 900px */
-@media (max-width: 900px) {
-    .navbar {
-        padding: 15px 0px;
-    }
-    .navbar .logo {
-        width: 130px;
-    }
-    .navbar-menu {
-        gap: 16px;
-        font-size: 16px;
-    }
-    .navbar-right {
-        gap: 30px;
-    }
-    .navbar button {
-        padding: 8px 25px;
-        font-size: 14px;
-    }
+@media (max-width: 768px) {
+  .navbar {
+    padding: 12px 20px;
+    top: 10px;
+    border-radius: 14px;
+  }
+  .navbar-brand {
+    font-size: 19px;
+  }
+  .navbar-menu {
+    gap: 16px;
+  }
+  .navbar-menu li a {
+    font-size: 13.5px;
+  }
 }
 
-/* Media query for 750px */
-@media (max-width: 750px) {
-    .navbar .logo {
-        width: 50px;
-    }
-    .navbar button{
-        height: 30px;
-        width: 80px;
-        font-size: 12px;
-        padding: 0px 0px;
-    }
-
-    .navbar img{
-        width: 15px;
-        height: auto;
-        
-    } 
-
-    .navbar-right{
-        width: 120px;
-        gap: 15px;
-    }
-
-    .navbar a{
-        font-size: 12px;
-    }
-    
+@media (max-width: 600px) {
+  .navbar-menu {
+    display: none;
+  }
+  .navbar {
+    margin-top: 10px;
+  }
 }

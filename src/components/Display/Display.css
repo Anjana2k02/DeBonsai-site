@@ -1,27 +1,103 @@
-.food-display{
-    margin-top: 30px;
-
-
+/* ================================================
+   DISPLAY SECTION
+   ================================================ */
+.display {
+  margin-top: 60px;
+  padding-bottom: 20px;
 }
 
-.food-display{
-    font-size: max(2vw, 24px);
-    font-weight: 600;
-
+.display-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
-.food-display-list{
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
-    margin-top: 30px;
-    gap: 30px;
-    row-gap: 50px;
+.display h2 {
+  font-size: 34px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.75px;
+  margin-bottom: 0;
 }
 
-.display hr{
-    border: 1px solid #f2f2f2;
-    margin-top: 30px;
-    margin-bottom: 50px;
-
+.display-header p {
+  color: #6b7280;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 600px;
 }
 
+/* ---- Grid Layout ---- */
+.food-display-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 28px;
+}
+
+/* Desktop large (< 1400px): 3 columns */
+@media (max-width: 1400px) {
+  .food-display-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Tablet (< 1024px): 2 columns */
+@media (max-width: 1024px) {
+  .food-display-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Mobile large (< 640px): 2 columns, tighter gap */
+@media (max-width: 640px) {
+  .food-display-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .display h2 {
+    font-size: 26px;
+  }
+  .display-header p {
+    font-size: 14px;
+  }
+}
+
+/* Mobile small (< 400px): 1 column full width */
+@media (max-width: 400px) {
+  .food-display-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* ---- Divider ---- */
+.display hr {
+  border: none;
+  height: 1px;
+  background: #e5e7eb;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+/* ---- Loading / Error / Empty States ---- */
+.display-loading,
+.display-error,
+.display-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 0;
+  width: 100%;
+  color: #6b7280;
+  font-size: 15px;
+  font-weight: 500;
+  grid-column: 1 / -1;
+}
+
+.display-error {
+  color: #ef4444;
+}

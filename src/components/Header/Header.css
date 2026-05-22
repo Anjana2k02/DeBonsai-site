@@ -1,86 +1,152 @@
-.header{
-    height: 34vw;
-    margin: 3pc auto;
-    background: url('../../assets/header_img2.png') no-repeat;
-    background-size: contain;
-    position: relative;
-    
-
+/* ================================================
+   HERO / HEADER SECTION
+   ================================================ */
+.header {
+  height: 100vh;
+  min-height: 600px;
+  background: url('/landing.avif') no-repeat center center;
+  background-size: cover;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+  overflow: hidden;
 }
 
-
-
-.header-contents{
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: 1.5vw;
-    max-width: 50%;
-    bottom: 10%;
-    left: 6vw;
-    animation: fadeIn 3s;
-    
-
+.header-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  z-index: 1;
 }
 
-.header-contents h2{
-    font-weight: 500;
-    color: white;
-    font-size: max(4.5vw, 22px);
-
+.header-contents {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  max-width: 620px;
+  padding: 0 8vw;
+  animation: heroFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.header-contents p{
-    color: white;
-    font-size: 1vw;
-
+.header-contents h2 {
+  font-weight: 800;
+  color: #ffffff;
+  font-size: 62px;
+  line-height: 1.1;
+  letter-spacing: -1px;
 }
 
-.header-contents button{
-    border: none;
-    color: #747474;
-    font-weight: 500;
-    padding: 1vw 2.3vw;
-    background-color: white;
-    font-size: max(1vw,13px);
-    border-radius: 50px;
+.header-contents p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 18px;
+  line-height: 1.65;
+  font-weight: 400;
+  max-width: 480px;
 }
 
-.header-contents button:hover{
-    background-color: #f1f1f1;
-    color: #747474;
+.header-contents button {
+  border: none;
+  color: #1a1a1a;
+  font-weight: 600;
+  padding: 16px 36px;
+  background-color: #ffffff;
+  font-size: 15px;
+  font-family: 'Outfit', sans-serif;
+  border-radius: 9999px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes fadeIn {
-    0%{
-        opacity: 0;
-    }
-    100%{
-        opacity: 1;
-    } 
+.header-contents button:hover {
+  background-color: #16a34a;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(22, 163, 74, 0.35);
 }
 
-
-@media (max-width:1050px) {
-  
-    .header-contents{
-        max-width: 45%;
-    }
+.header-contents button:active {
+  transform: translateY(0);
 }
 
-@media (max-width:750px) {
-   
-    .header-contents{
-        max-width: 65%;
-    }
+@keyframes heroFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-    .header-contents p{
-        display: none;
+/* ---- Responsive Design ---- */
+@media (max-width: 1050px) {
+  .header-contents {
+    max-width: 520px;
+  }
+  .header-contents h2 {
+    font-size: 50px;
+  }
+  .header-contents p {
+    font-size: 17px;
+  }
+}
 
-    }
+@media (max-width: 768px) {
+  .header {
+    height: calc(100vh - 70px);
+    min-height: 480px;
+  }
+  .header-contents {
+    max-width: 100%;
+    padding: 0 6vw;
+    gap: 22px;
+  }
+  .header-contents h2 {
+    font-size: 38px;
+    letter-spacing: -0.5px;
+  }
+  .header-contents p {
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 100%;
+  }
+  .header-contents button {
+    padding: 14px 30px;
+    font-size: 14px;
+  }
+}
 
-    .header-contents button{
-        padding: 2vw 4vw;
-    }
+@media (max-width: 480px) {
+  .header {
+    height: 90vh;
+    min-height: 420px;
+  }
+  .header-contents {
+    padding: 0 24px;
+    gap: 18px;
+  }
+  .header-contents h2 {
+    font-size: 30px;
+    letter-spacing: -0.3px;
+  }
+  .header-contents p {
+    font-size: 14.5px;
+  }
+  .header-contents button {
+    padding: 12px 26px;
+    font-size: 13.5px;
+  }
 }

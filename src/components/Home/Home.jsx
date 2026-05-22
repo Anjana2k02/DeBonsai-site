@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Header from '../Header/Header';
-import ExploreMenu from '../ExploreMenu/ExploreMenu';
 import Display from '../Display/Display';
 
 const Home = () => {
-  const [category, setCategory] = useState("All");
-
   return (
-    <div>
+    <>
       <Header />
-      <ExploreMenu category={category} setCategory={setCategory} />
-      <Display category={category}/>
-    </div>
+      <div className="w-[90%] max-w-[1400px] mx-auto">
+        <Display />
+      </div>
+    </>
   );
 };
 
 export default Home;
+
