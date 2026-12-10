@@ -64,11 +64,11 @@ const ProductCard = ({ plant }) => {
             type="button"
             onClick={() => addToCart(plant)}
             disabled={soldOut}
-            className="flex-shrink-0 inline-flex items-center gap-1.5 bg-forest text-white text-sm font-medium pl-3 pr-4 py-2.5 rounded-full transition-all hover:bg-clay active:scale-95 disabled:bg-ink/20 disabled:hover:bg-ink/20 disabled:active:scale-100"
+            className="flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-forest text-white text-sm font-medium w-10 h-10 sm:w-auto sm:h-auto sm:pl-3 sm:pr-4 sm:py-2.5 rounded-full transition-all hover:bg-clay active:scale-95 disabled:bg-ink/20 disabled:hover:bg-ink/20 disabled:active:scale-100"
             aria-label={soldOut ? `${plant.name} is sold out` : `Add ${plant.name} to cart`}
           >
             <BagIcon className="w-4 h-4" />
-            {soldOut ? 'Sold' : 'Add'}
+            <span className="hidden sm:inline">{soldOut ? 'Sold' : 'Add'}</span>
           </button>
         </div>
       </div>

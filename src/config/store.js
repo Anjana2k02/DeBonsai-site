@@ -10,17 +10,14 @@ export const STORE = {
   email: 'contact@debonsai.com',
 
   // WhatsApp number in international format, digits only (e.g. 94711234567).
-  // Set VITE_WHATSAPP_NUMBER in .env to enable WhatsApp ordering & enquiry buttons.
+  // Set VITE_WHATSAPP_NUMBER in .env to enable the WhatsApp buttons.
   whatsapp: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, ''),
 
-  // Delivery pricing. Leave as null to show "Confirmed with your order".
-  deliveryFee: null, // e.g. 450
-  freeDeliveryOver: null, // e.g. 15000 -> shows a free-delivery progress bar in the cart
+  // How long it usually takes you to reply to a quotation request (shown to customers).
+  replyTime: '', // e.g. 'within 24 hours'. Leave empty to hide.
 
-  paymentMethods: [
-    { id: 'cod', label: 'Cash on Delivery', description: 'Pay in cash when your tree arrives.' },
-    { id: 'bank', label: 'Bank Transfer', description: 'We will share our bank details when we confirm your order.' },
-  ],
+  // Ways a customer can ask to be contacted about their quotation.
+  contactMethods: ['WhatsApp', 'Phone call', 'Email'],
 
   // Social profile URLs. Empty links are hidden.
   social: {

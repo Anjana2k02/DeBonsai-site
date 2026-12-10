@@ -1,35 +1,12 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { STORE } from '../config/store';
+import { whatsappLink } from '../config/store';
+import { quoteMessage } from '../lib/quote';
 import { formatPrice } from '../lib/format';
 import ProductImage from './ProductImage';
 import QtyStepper from './QtyStepper';
-import { BagIcon, CloseIcon, LockIcon, TrashIcon, TruckIcon } from './Icons';
-
-export const FreeDeliveryProgress = ({ subtotal }) => {
-  const target = STORE.freeDeliveryOver;
-  if (!target) return null;
-  const remaining = Math.max(target - subtotal, 0);
-  const pct = Math.min((subtotal / target) * 100, 100);
-  return (
-    <div className="rounded-2xl bg-mint/70 p-4">
-      <p className="text-sm text-forest flex items-center gap-2">
-        <TruckIcon className="w-4 h-4" />
-        {remaining > 0 ? (
-          <span>
-            Add <strong>{formatPrice(remaining)}</strong> more for <strong>free delivery</strong>
-          </span>
-        ) : (
-          <span><strong>You&apos;ve unlocked free delivery!</strong></span>
-        )}
-      </p>
-      <div className="mt-2.5 h-1.5 rounded-full bg-white overflow-hidden">
-        <div className="h-full bg-moss rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-};
+import { BagIcon, CloseIcon, TrashIcon, WhatsAppIcon } from './Icons';
 
 const CartDrawer = () => {
   const { items, count, subtotal, savings, setQty, removeFromCart, drawerOpen, closeDrawer } = useCart();
@@ -49,10 +26,11 @@ const CartDrawer = () => {
 
   if (!drawerOpen) return null;
 
-  const goCheckout = () => {
+  const goQuote = () => {
     closeDrawer();
-    navigate('/checkout');
+    navigate('/request-quote');
   };
+  const wa = whatsappLink(quoteMessage(items));
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Shopping cart">
@@ -81,7 +59,6 @@ const CartDrawer = () => {
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-5">
-              <FreeDeliveryProgress subtotal={subtotal} />
               {items.map((item) => (
                 <div key={item.id} className="flex gap-4">
                   <Link to={`/product/${item.id}`} onClick={closeDrawer} className="flex-shrink-0">
@@ -115,7 +92,7 @@ const CartDrawer = () => {
 
             <div className="border-t border-sand px-6 py-5 bg-paper flex flex-col gap-3">
               <div className="flex justify-between items-baseline">
-                <span className="text-ink/60">Subtotal</span>
+                <span className="text-ink/60">Estimated total</span>
                 <span className="text-2xl font-bold text-forest">{formatPrice(subtotal)}</span>
               </div>
               {savings > 0 && (
@@ -124,11 +101,15 @@ const CartDrawer = () => {
                   <span>{formatPrice(savings)}</span>
                 </p>
               )}
-              <p className="text-xs text-ink/50">Delivery and coupon codes at checkout. No account needed.</p>
-              <button type="button" onClick={goCheckout} className="w-full bg-clay hover:bg-clay-dark text-white font-semibold py-4 rounded-full transition-colors flex items-center justify-center gap-2">
-                <LockIcon className="w-4 h-4" />
-                Checkout securely
+              <p className="text-xs text-ink/50">No payment online. Send us your list and we&apos;ll reply with a quotation.</p>
+              <button type="button" onClick={goQuote} className="w-full bg-clay hover:bg-clay-dark text-white font-semibold py-4 rounded-full transition-colors">
+                Request a quotation
               </button>
+              {wa && (
+                <a href={wa} target="_blank" rel="noreferrer" className="w-full inline-flex items-center justify-center gap-2 border border-[#25D366] text-[#128C7E] font-medium py-3 rounded-full hover:bg-[#25D366]/10 transition-colors">
+                  <WhatsAppIcon className="w-5 h-5" /> Send list on WhatsApp
+                </a>
+              )}
               <button type="button" onClick={closeDrawer} className="w-full text-sm font-medium text-forest py-2 hover:underline">
                 Continue shopping
               </button>

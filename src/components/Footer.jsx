@@ -38,7 +38,7 @@ const Footer = () => {
               <li><Link to="/shop?sort=newest" className="hover:text-sage transition-colors">New arrivals</Link></li>
               <li><Link to="/shop?sale=1" className="hover:text-sage transition-colors">Offers & deals</Link></li>
               <li><Link to="/shop?sort=price-asc" className="hover:text-sage transition-colors">Price: low to high</Link></li>
-              <li><Link to="/checkout" className="hover:text-sage transition-colors">Checkout</Link></li>
+              <li><Link to="/request-quote" className="hover:text-sage transition-colors">Request a quotation</Link></li>
             </ul>
           </div>
 
@@ -47,7 +47,7 @@ const Footer = () => {
             <ul className="flex flex-col gap-3 text-sm">
               <li><Link to="/care-guide" className="hover:text-sage transition-colors">Care guide</Link></li>
               <li><Link to="/#faq" className="hover:text-sage transition-colors">FAQ</Link></li>
-              <li><Link to="/#how-to-order" className="hover:text-sage transition-colors">How to order</Link></li>
+              <li><Link to="/#how-to-order" className="hover:text-sage transition-colors">How it works</Link></li>
             </ul>
           </div>
 
@@ -77,12 +77,7 @@ const Footer = () => {
 
         <div className="pt-6 flex flex-col sm:flex-row gap-4 justify-between items-center text-xs">
           <p>&copy; {new Date().getFullYear()} {STORE.name}. All rights reserved.</p>
-          <div className="flex items-center gap-2">
-            <span className="text-cream/40">We accept</span>
-            {STORE.paymentMethods.map((m) => (
-              <span key={m.id} className="border border-white/15 rounded-md px-2.5 py-1 text-cream/70">{m.label}</span>
-            ))}
-          </div>
+          <p className="text-cream/40">Prices shown are indicative. Request a quotation for final pricing and delivery.</p>
         </div>
       </div>
     </footer>

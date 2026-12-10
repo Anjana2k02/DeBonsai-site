@@ -4,6 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { dateValue, formatPrice } from '../lib/format';
 import { isSoldOut } from '../lib/pricing';
 import { ProductGrid } from '../components/ProductCard';
+import SortMenu from '../components/SortMenu';
 import { Eyebrow } from '../components/SectionHeading';
 import { CheckIcon, CloseIcon, FilterIcon, SearchIcon } from '../components/Icons';
 
@@ -14,13 +15,13 @@ const sorters = {
   'price-desc': (a, b) => b.pricing.price - a.pricing.price,
   discount: (a, b) => b.pricing.percentOff - a.pricing.percentOff || a.pricing.price - b.pricing.price,
 };
-const sortLabels = {
-  featured: 'Featured',
-  newest: 'Newest first',
-  'price-asc': 'Price: low to high',
-  'price-desc': 'Price: high to low',
-  discount: 'Biggest discount',
-};
+const sortOptions = [
+  { value: 'featured', label: 'Featured', hint: 'Our picks first' },
+  { value: 'newest', label: 'Newest first', hint: 'Latest arrivals' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'discount', label: 'Biggest discount', hint: 'Best deals first' },
+];
 
 // Multi-select filters built from the values entered in Supabase.
 const facets = [
@@ -233,9 +234,12 @@ const Shop = () => {
                 <FilterIcon className="w-4 h-4" /> Filters
                 {chips.length > 0 && <span className="min-w-5 h-5 px-1 rounded-full bg-clay text-white text-[11px] font-bold flex items-center justify-center">{chips.length}</span>}
               </button>
-              <select value={sort} onChange={(e) => update({ sort: e.target.value === 'featured' ? '' : e.target.value })} className="flex-1 bg-white border border-sand rounded-full px-5 py-3 text-[15px] outline-none focus:border-moss cursor-pointer" aria-label="Sort products">
-                {Object.entries(sortLabels).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-              </select>
+              <SortMenu
+                className="flex-1 sm:flex-none sm:w-[250px]"
+                value={sort}
+                options={sortOptions}
+                onChange={(v) => update({ sort: v === 'featured' ? '' : v })}
+              />
             </div>
           </div>
 

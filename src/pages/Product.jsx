@@ -100,9 +100,9 @@ const Product = () => {
       : `Hi ${STORE.name}, I'm interested in "${plant.name}" (${formatPrice(pricing.price)}). Is it available?`
   );
 
-  const buyNow = () => {
+  const requestQuote = () => {
     addToCart(plant, qty, { openDrawer: false });
-    navigate('/checkout');
+    navigate('/request-quote');
   };
 
   return (
@@ -199,8 +199,8 @@ const Product = () => {
                       <BagIcon className="w-5 h-5" /> Add to cart
                     </button>
                   </div>
-                  <button type="button" onClick={buyNow} className="h-12 bg-clay hover:bg-clay-dark text-white font-semibold rounded-full transition-colors">
-                    Buy it now: {formatPrice(pricing.price * qty)}
+                  <button type="button" onClick={requestQuote} className="h-12 bg-clay hover:bg-clay-dark text-white font-semibold rounded-full transition-colors">
+                    Request a quotation
                   </button>
                 </>
               )}
@@ -218,8 +218,8 @@ const Product = () => {
 
             <ul className="grid sm:grid-cols-3 gap-3 text-sm">
               {[
-                { Icon: UserOffIcon, text: 'Guest checkout, no account' },
-                { Icon: ShieldIcon, text: 'Pay on delivery available' },
+                { Icon: UserOffIcon, text: 'Free quotation, no account' },
+                { Icon: ShieldIcon, text: 'No payment online' },
                 { Icon: BoxIcon, text: 'Carefully packed for travel' },
               ].map(({ Icon, text }) => (
                 <li key={text} className="flex items-center gap-2.5 text-ink/70">
@@ -239,9 +239,9 @@ const Product = () => {
                   </ul>
                 </Accordion>
               ))}
-              <Accordion title="Delivery & payment">
-                After you place your order we contact you to confirm the details and delivery date. Pay with{' '}
-                {STORE.paymentMethods.map((m) => m.label.toLowerCase()).join(' or ')}. Nothing is charged online.
+              <Accordion title="Pricing & delivery">
+                Add this tree to your cart and request a quotation. We contact you with the final price, availability and
+                delivery options for your area. Nothing is paid on this website.
               </Accordion>
             </div>
           </div>

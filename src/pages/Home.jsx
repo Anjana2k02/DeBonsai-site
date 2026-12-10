@@ -46,7 +46,7 @@ const Hero = ({ featured }) => {
             </Link>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream/75 pt-2">
-            {['No account needed', 'Cash on delivery', 'Careful packaging'].map((t) => (
+            {['Free quotations', 'No payment online', 'Careful packaging'].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-sage" /> {t}
               </li>
@@ -85,7 +85,7 @@ const Hero = ({ featured }) => {
 const perks = [
   { Icon: LeafIcon, title: 'Hand-selected trees', text: 'Each bonsai chosen for character & health' },
   { Icon: BoxIcon, title: 'Careful packaging', text: 'Packed to arrive safe and thriving' },
-  { Icon: ShieldIcon, title: 'Easy payment', text: 'Cash on delivery or bank transfer' },
+  { Icon: ShieldIcon, title: 'Free quotations', text: 'Request prices, no commitment' },
   { Icon: ChatIcon, title: 'Free care advice', text: 'Ask us anything, anytime after purchase' },
 ];
 
@@ -148,10 +148,10 @@ const Categories = ({ plantList, categoryList }) => {
 };
 
 const steps = [
-  { Icon: LeafIcon, title: 'Choose your tree', text: 'Browse the collection and add your favourites to the cart.' },
-  { Icon: UserOffIcon, title: 'Checkout as a guest', text: 'Just your name, phone and address. No account, no password.' },
-  { Icon: ChatIcon, title: 'We confirm by phone', text: 'We call or message you to confirm your order and delivery.' },
-  { Icon: TruckIcon, title: 'Delivered with care', text: 'Your bonsai arrives carefully packed, with care instructions.' },
+  { Icon: LeafIcon, title: 'Choose your plants', text: 'Browse the collection and add your favourites to the cart.' },
+  { Icon: UserOffIcon, title: 'Request a quotation', text: 'Send us your list with your name and phone. No account needed.' },
+  { Icon: ChatIcon, title: 'We contact you', text: 'We reply by WhatsApp, phone or email with prices and availability.' },
+  { Icon: TruckIcon, title: 'Delivered with care', text: 'Once you are happy, we arrange careful delivery or pickup.' },
 ];
 
 const HowToOrder = () => (
@@ -159,9 +159,9 @@ const HowToOrder = () => (
     <LeafIcon className="absolute -right-16 -top-16 w-80 h-80 text-white/[0.03]" strokeWidth={0.8} />
     <Container>
       <div className="flex flex-col items-center text-center gap-3 mb-12 max-w-2xl mx-auto">
-        <Eyebrow light>Simple & secure</Eyebrow>
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold text-white leading-tight">Ordering takes under a minute</h2>
-        <p className="text-cream/65">No sign-up, no passwords. Pay on delivery if you prefer.</p>
+        <Eyebrow light>How it works</Eyebrow>
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold text-white leading-tight">Get a quotation in four easy steps</h2>
+        <p className="text-cream/65">No sign-up and no online payment. Just tell us what you like and we&apos;ll get in touch.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {steps.map(({ Icon, title, text }, i) => (
@@ -177,7 +177,7 @@ const HowToOrder = () => (
       </div>
       <div className="flex justify-center mt-12">
         <Link to="/shop" className="inline-flex items-center gap-2 bg-clay hover:bg-clay-dark text-white font-semibold px-8 py-4 rounded-full transition-colors">
-          Start shopping <ArrowRightIcon className="w-4 h-4" />
+          Start choosing <ArrowRightIcon className="w-4 h-4" />
         </Link>
       </div>
     </Container>
@@ -216,12 +216,12 @@ const GiftBanner = () => {
 };
 
 const faqs = [
-  { q: 'Do I need to create an account to order?', a: 'No. Add trees to your cart, enter your name, phone number and delivery address at checkout, and you are done. No sign-up or password needed.' },
-  { q: 'How can I pay?', a: `We accept ${STORE.paymentMethods.map((m) => m.label.toLowerCase()).join(' and ')}. You will not be charged anything online.` },
-  { q: 'How does delivery work?', a: 'After you place an order, we contact you by phone or message to confirm the details and delivery date. Every tree is carefully packed so it arrives healthy.' },
+  { q: 'How do I buy a bonsai?', a: 'Add the plants you like to your cart and send us a quotation request with your name and phone number. We contact you with the final price, availability and delivery options. No account is needed.' },
+  { q: 'Do I pay on the website?', a: 'No. There are no online payments. Requesting a quotation is free and there is no commitment. Payment is arranged directly with us once you decide to go ahead.' },
+  { q: 'How does delivery work?', a: 'We include delivery options in your quotation based on your location. Every tree is carefully packed so it arrives healthy.' },
   { q: 'Is a bonsai suitable for a beginner?', a: 'Yes. Many of our trees are hardy and forgiving. Each order comes with care guidance, and you can read our full care guide or simply ask us for advice anytime.' },
   { q: 'Can I keep my bonsai indoors?', a: 'Some species thrive indoors near a bright window while others prefer to live outside. Tell us where you plan to keep it and we will recommend the right tree.' },
-  { q: 'Can I order a bonsai as a gift?', a: 'Absolutely. Add a note at checkout with the recipient’s details or any special request, and we will take care of the rest.' },
+  { q: 'Can I order a bonsai as a gift?', a: 'Absolutely. Mention it in the message of your quotation request, with any special wishes, and we will take care of the rest.' },
 ];
 
 const FAQ = () => {

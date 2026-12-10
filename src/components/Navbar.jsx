@@ -31,9 +31,9 @@ const AnnouncementBar = () => {
   return (
   <div className="bg-forest-deep text-cream/90 text-[12.5px] sm:text-[13px]">
     <div className="max-w-[1400px] mx-auto px-4 py-2 flex items-center justify-center gap-x-6 gap-y-1 flex-wrap text-center">
-      <span>🌿 No account needed: order in under a minute</span>
+      <span>🌿 Add plants to your cart and request a free quotation</span>
       <span className="hidden md:inline text-cream/30">•</span>
-      <span className="hidden md:inline">Cash on delivery available</span>
+      <span className="hidden md:inline">No payment online</span>
       <span className="hidden lg:inline text-cream/30">•</span>
       <span className="hidden lg:inline">Free care advice with every tree</span>
     </div>
