@@ -12,7 +12,7 @@ React + Vite + Tailwind storefront backed by Supabase. Customers browse, add pla
 
 ## Setup
 1. `cp .env.example .env` and fill in the Supabase URL and anon key.
-2. Optional: set `VITE_WHATSAPP_NUMBER` (digits incl. country code) to enable WhatsApp buttons.
+2. Optional: set `WHATSAPP_NUMBER` (digits incl. country code) to enable WhatsApp buttons.
 3. Run `supabase/schema.sql` once in the Supabase SQL editor (safe to re-run).
    Then manage everything in Supabase → Table Editor:
    - `plants`: `price`, `sale_price`, `stock` (empty = unlimited, 0 = sold out), `is_active` (hide), `is_featured`, `size`, `care_level`, `placement`, `images`

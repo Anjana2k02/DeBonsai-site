@@ -10,8 +10,8 @@ export const STORE = {
   email: 'contact@debonsai.com',
 
   // WhatsApp number in international format, digits only (e.g. 94711234567).
-  // Set VITE_WHATSAPP_NUMBER in .env to enable the WhatsApp buttons.
-  whatsapp: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, ''),
+  // Set WHATSAPP_NUMBER in .env to enable the WhatsApp buttons.
+  whatsapp: (import.meta.env.WHATSAPP_NUMBER || '').replace(/\D/g, ''),
 
   // How long it usually takes you to reply to a quotation request (shown to customers).
   replyTime: '', // e.g. 'within 24 hours'. Leave empty to hide.

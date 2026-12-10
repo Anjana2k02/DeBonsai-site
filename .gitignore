@@ -25,3 +25,8 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files (keep secrets and local settings out of git)
+.env
+.env.*
+!.env.example
