@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
 import { STORE, whatsappLink } from '../config/store';
 import { formatPrice, isNew } from '../lib/format';
 import { isLowStock, isSoldOut, maxQtyFor, offerLabel, stockOf, timeLeft } from '../lib/pricing';
 import Price from '../components/Price';
+import { breadcrumbJsonLd, categoryPath, findByParam, pageTitle, productJsonLd, productPath, productSeo } from '../lib/seo';
+import { useSeo } from '../lib/useSeo';
 import ProductImage from '../components/ProductImage';
 import QtyStepper from '../components/QtyStepper';
 import { ProductGrid } from '../components/ProductCard';
@@ -29,24 +31,45 @@ const Accordion = ({ title, children, defaultOpen = false }) => {
 const Product = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { plantList, loadingPlants, plantError } = useStore();
   const { addToCart } = useCart();
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
 
-  const plant = useMemo(() => plantList.find((p) => String(p.id) === String(id)), [plantList, id]);
+  const plant = useMemo(() => findByParam(plantList, id), [plantList, id]);
+
+  // Always show the readable URL, e.g. /product/12 -> /product/12-chinese-elm
+  useEffect(() => {
+    if (!plant) return;
+    const path = productPath(plant);
+    if (location.pathname !== path) navigate(`${path}${location.search}`, { replace: true });
+  }, [plant, location.pathname, location.search, navigate]);
+
+  const seoCategory = plant?.categories?.name;
+  useSeo(
+    plant
+      ? {
+          ...productSeo(plant),
+          jsonLd: [
+            productJsonLd(plant),
+            breadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Shop', path: '/shop' },
+              ...(seoCategory ? [{ name: seoCategory, path: categoryPath(seoCategory) }] : []),
+              { name: plant.name, path: productPath(plant) },
+            ]),
+          ],
+        }
+      : loadingPlants
+        ? {}
+        : { title: pageTitle('Plant not found'), path: location.pathname, noindex: true }
+  );
 
   useEffect(() => {
     setQty(1);
     setActive(0);
   }, [id]);
-
-  useEffect(() => {
-    if (plant) document.title = `${plant.name} | ${STORE.name}`;
-    return () => {
-      document.title = `${STORE.name} | Bonsai Trees Online`;
-    };
-  }, [plant]);
 
   const related = useMemo(() => {
     if (!plant) return [];
@@ -113,7 +136,7 @@ const Product = () => {
           <Link to="/shop" className="hover:text-forest">Shop</Link>
           {category && (
             <>
-              /<Link to={`/shop?category=${encodeURIComponent(category)}`} className="hover:text-forest">{category}</Link>
+              /<Link to={categoryPath(category)} className="hover:text-forest">{category}</Link>
             </>
           )}
           /<span className="text-ink/80 line-clamp-1">{plant.name}</span>
@@ -122,7 +145,7 @@ const Product = () => {
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-start">
           {/* Gallery */}
           <div className="lg:sticky lg:top-[126px] flex flex-col gap-4">
-            <ProductImage src={images[active]} alt={plant.name} loading="eager" className="aspect-square rounded-[32px]" />
+            <ProductImage src={images[active]} alt={category ? `${plant.name} (${category})` : plant.name} loading="eager" className="aspect-square rounded-[32px]" />
             {images.length > 1 && (
               <div className="flex gap-3 overflow-x-auto pb-1">
                 {images.map((src, i) => (
@@ -133,7 +156,7 @@ const Product = () => {
                     className={`flex-shrink-0 rounded-2xl overflow-hidden ring-2 ring-offset-2 ring-offset-cream transition ${active === i ? 'ring-clay' : 'ring-transparent opacity-70 hover:opacity-100'}`}
                     aria-label={`Show image ${i + 1}`}
                   >
-                    <ProductImage src={src} alt="" className="w-20 h-20" />
+                    <ProductImage src={src} alt={`${plant.name} photo ${i + 1}`} className="w-20 h-20" />
                   </button>
                 ))}
               </div>
@@ -205,7 +228,7 @@ const Product = () => {
                 </>
               )}
               {soldOut && (
-                <Link to={category ? `/shop?category=${encodeURIComponent(category)}&stock=1` : '/shop?stock=1'} className="h-12 inline-flex items-center justify-center bg-forest hover:bg-moss text-white font-semibold rounded-full transition-colors">
+                <Link to={category ? `${categoryPath(category)}?stock=1` : '/shop?stock=1'} className="h-12 inline-flex items-center justify-center bg-forest hover:bg-moss text-white font-semibold rounded-full transition-colors">
                   See similar trees in stock
                 </Link>
               )}

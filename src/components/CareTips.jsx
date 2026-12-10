@@ -1,35 +1,9 @@
 import SectionHeading, { Eyebrow } from './SectionHeading';
 import { DropletIcon, PotIcon, ScissorsIcon } from './Icons';
+import { careEssentials as careEssentialData } from '../data/content';
 
-export const careEssentials = [
-  {
-    Icon: DropletIcon,
-    title: 'Watering Guide',
-    items: [
-      'Water deeply only when the soil feels slightly dry to the touch, not on a set calendar schedule.',
-      'Pour water thoroughly until it starts running out of the bottom drainage holes of the pot.',
-      'Never let the roots sit in standing water to prevent root rot and disease.',
-    ],
-  },
-  {
-    Icon: PotIcon,
-    title: 'Repotting & Soil',
-    items: [
-      'Repot younger deciduous trees every 2-3 years, and mature evergreens every 4-5 years.',
-      'Perform repotting in early spring when the tree is just emerging from winter dormancy.',
-      'Use a specialized well-draining Bonsai soil mix consisting of Akadama, pumice, and lava rock.',
-    ],
-  },
-  {
-    Icon: ScissorsIcon,
-    title: 'Trimming & Shaping',
-    items: [
-      "Prune back new shoots in spring and summer to maintain the tree's beautiful miniature form.",
-      'Pinch back new growth buds regularly to encourage dense, fine foliage pad development.',
-      'Use sharp shears to make clean, fast cuts that heal rapidly without leaving permanent scars.',
-    ],
-  },
-];
+const essentialIcons = { 'Watering Guide': DropletIcon, 'Repotting & Soil': PotIcon, 'Trimming & Shaping': ScissorsIcon };
+export const careEssentials = careEssentialData.map((c) => ({ ...c, Icon: essentialIcons[c.title] }));
 
 const history = [
   { num: '01', title: 'Japanese Refinement', text: "Around 800 AD, Zen Buddhist monks brought the art to Japan, refining it to focus purely on the individual tree's form, balance, and spiritual essence." },

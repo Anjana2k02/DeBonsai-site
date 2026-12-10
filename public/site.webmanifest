@@ -1,0 +1,14 @@
+{
+  "name": "De Bonsai: Bonsai Trees & Indoor Plants in Sri Lanka",
+  "short_name": "De Bonsai",
+  "description": "Hand-selected bonsai trees, Pothos, money plants and indoor plants in Sri Lanka.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f2ea",
+  "theme_color": "#1d3527",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { breadcrumbJsonLd, categoryPath, itemListJsonLd, shopSeo, slugify } from '../lib/seo';
+import { useSeo } from '../lib/useSeo';
 import { useStore } from '../context/StoreContext';
 import { dateValue, formatPrice } from '../lib/format';
 import { isSoldOut } from '../lib/pricing';
@@ -74,7 +76,35 @@ const Shop = () => {
   const [params, setParams] = useSearchParams();
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const category = params.get('category') || 'All';
+  const categories = useMemo(() => {
+    const names = categoryList.map((c) => c.name);
+    plantList.forEach((p) => p.categories?.name && !names.includes(p.categories.name) && names.push(p.categories.name));
+    return names;
+  }, [categoryList, plantList]);
+
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const legacyCategory = params.get('category');
+  const slugMatch = slug ? categories.find((n) => slugify(n) === slug) : null;
+  const prettySlug = slug ? slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : null;
+  const category = slugMatch || prettySlug || 'All';
+  const categoryInfo = categoryList.find((c) => c.name === category);
+
+  // Old links like /shop?category=Cascade -> /category/cascade
+  useEffect(() => {
+    if (!legacyCategory) return;
+    const next = new URLSearchParams(params);
+    next.delete('category');
+    const qs = next.toString();
+    navigate(`${categoryPath(legacyCategory)}${qs ? `?${qs}` : ''}`, { replace: true });
+  }, [legacyCategory, params, navigate]);
+
+  const goCategory = (name) => {
+    const next = new URLSearchParams(params);
+    next.delete('category');
+    const qs = next.toString();
+    navigate(`${name === 'All' ? '/shop' : categoryPath(name)}${qs ? `?${qs}` : ''}`);
+  };
   const q = params.get('q') || '';
   const sort = sorters[params.get('sort')] ? params.get('sort') : 'featured';
   const onSale = params.get('sale') === '1';
@@ -93,11 +123,6 @@ const Shop = () => {
     update({ [key]: (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]).join(',') });
   };
 
-  const categories = useMemo(() => {
-    const names = categoryList.map((c) => c.name);
-    plantList.forEach((p) => p.categories?.name && !names.includes(p.categories.name) && names.push(p.categories.name));
-    return names;
-  }, [categoryList, plantList]);
 
   const facetValues = useMemo(
     () =>
@@ -135,7 +160,7 @@ const Shop = () => {
   }, [plantList, category, q, sort, onSale, inStock, min, max, params]);
 
   const chips = [
-    category !== 'All' && { label: category, clear: () => update({ category: '' }) },
+    category !== 'All' && { label: category, clear: () => goCategory('All') },
     onSale && { label: 'On sale', clear: () => update({ sale: '' }) },
     inStock && { label: 'In stock', clear: () => update({ stock: '' }) },
     (min || max) && { label: `${min ? formatPrice(min) : 'Any'} – ${max ? formatPrice(max) : 'Any'}`, clear: () => update({ min: '', max: '' }) },
@@ -143,7 +168,7 @@ const Shop = () => {
     q && { label: `“${q}”`, clear: () => update({ q: '' }) },
   ].filter(Boolean);
 
-  const reset = () => setParams(sort !== 'featured' ? { sort } : {}, { replace: true });
+  const reset = () => navigate(`/shop${sort !== 'featured' ? `?sort=${sort}` : ''}`);
 
   const panel = (
     <div>
@@ -152,7 +177,7 @@ const Shop = () => {
           <button
             key={name}
             type="button"
-            onClick={() => update({ category: name === 'All' ? '' : name })}
+            onClick={() => goCategory(name)}
             className={`w-full flex justify-between items-center px-3 py-2 rounded-xl text-[15px] text-left transition-colors ${category === name ? 'bg-forest text-white font-medium' : 'text-ink/75 hover:bg-sand/50'}`}
           >
             {name === 'All' ? 'All trees' : name}
@@ -191,18 +216,35 @@ const Shop = () => {
     </div>
   );
 
-  const title = onSale ? 'Offers & deals' : category === 'All' ? 'Shop all bonsai' : `${category} bonsai`;
+  const title = onSale ? 'Offers & deals' : category === 'All' ? 'Bonsai trees & indoor plants' : category;
+  const seo = shopSeo({ category: category !== 'All' ? category : null, onSale: onSale && category === 'All' });
+  useSeo({
+    ...seo,
+    // Unknown category address: don't let Google index an empty page.
+    noindex: Boolean(slug && !slugMatch && !loadingPlants),
+    jsonLd: [
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Shop', path: '/shop' },
+        ...(category !== 'All' ? [{ name: category, path: categoryPath(category) }] : []),
+      ]),
+      ...(results.length ? [itemListJsonLd(results)] : []),
+    ],
+  });
 
   return (
     <>
       <section className="bg-forest text-cream">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 flex flex-col gap-3">
-          <Eyebrow light>{onSale ? 'Limited time' : 'The collection'}</Eyebrow>
+          <Eyebrow light>{onSale ? 'Limited time' : category === 'All' ? 'Shop in Sri Lanka' : 'Shop by category'}</Eyebrow>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-white tracking-tight">{title}</h1>
           <p className="text-cream/70 max-w-xl">
-            {onSale
-              ? 'Hand-selected bonsai at special prices, while the offers last.'
-              : 'Every tree is one of a kind, hand-selected for its character, balance and living beauty.'}
+            {categoryInfo?.description ||
+              (onSale
+                ? 'Hand-selected bonsai and plants at special prices, while the offers last.'
+                : category === 'All'
+                  ? 'Hand-selected bonsai, Pothos, money plants and indoor plants in Sri Lanka. See prices and request a free quotation.'
+                  : `Browse our ${category.toLowerCase()} in Sri Lanka, each one hand-selected for health and character.`)}
           </p>
         </div>
       </section>

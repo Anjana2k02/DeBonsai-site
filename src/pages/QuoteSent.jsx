@@ -1,4 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
+import { pageTitle } from '../lib/seo';
+import { useSeo } from '../lib/useSeo';
 import { STORE, whatsappLink } from '../config/store';
 import { formatPrice } from '../lib/format';
 import { LAST_QUOTE_KEY, quoteMessage } from '../lib/quote';
@@ -13,6 +15,7 @@ const readRequest = () => {
 };
 
 const QuoteSent = () => {
+  useSeo({ title: pageTitle('Quotation Request Sent'), path: '/quote-sent', noindex: true });
   const request = readRequest();
   if (!request) return <Navigate to="/" replace />;
 

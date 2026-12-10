@@ -19,6 +19,7 @@ const App = () => (
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/category/:slug" element={<Shop />} />
         <Route path="/product/:id" element={<Product />} />
         <Route path="/request-quote" element={<RequestQuote />} />
         <Route path="/quote-sent" element={<QuoteSent />} />

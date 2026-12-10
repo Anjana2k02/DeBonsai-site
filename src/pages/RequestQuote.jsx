@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { pageTitle } from '../lib/seo';
+import { useSeo } from '../lib/useSeo';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { STORE, whatsappLink } from '../config/store';
@@ -27,6 +29,7 @@ const inputClass = (err) =>
 const methodIcons = { WhatsApp: WhatsAppIcon, 'Phone call': PhoneIcon, Email: MailIcon };
 
 const RequestQuote = () => {
+  useSeo({ title: pageTitle('Request a Quotation'), path: '/request-quote', noindex: true });
   const { items, subtotal, setQty, removeFromCart, clearCart } = useCart();
   const navigate = useNavigate();
   const [form, setForm] = useState({

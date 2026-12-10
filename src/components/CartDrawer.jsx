@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { whatsappLink } from '../config/store';
 import { quoteMessage } from '../lib/quote';
+import { productPath } from '../lib/paths';
 import { formatPrice } from '../lib/format';
 import ProductImage from './ProductImage';
 import QtyStepper from './QtyStepper';
@@ -61,13 +62,13 @@ const CartDrawer = () => {
             <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-5">
               {items.map((item) => (
                 <div key={item.id} className="flex gap-4">
-                  <Link to={`/product/${item.id}`} onClick={closeDrawer} className="flex-shrink-0">
+                  <Link to={productPath(item)} onClick={closeDrawer} className="flex-shrink-0">
                     <ProductImage src={item.image} alt={item.name} className="w-22 h-26 rounded-2xl" />
                   </Link>
                   <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex justify-between gap-2">
                       <div className="min-w-0">
-                        <Link to={`/product/${item.id}`} onClick={closeDrawer} className="font-display font-semibold leading-snug line-clamp-2 hover:text-moss">
+                        <Link to={productPath(item)} onClick={closeDrawer} className="font-display font-semibold leading-snug line-clamp-2 hover:text-moss">
                           {item.name}
                         </Link>
                         {item.category && <p className="text-xs text-ink/50 mt-0.5">{item.category}</p>}

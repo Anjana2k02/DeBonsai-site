@@ -3,6 +3,7 @@ import { useCart } from '../context/CartContext';
 import { firstImage, isNew } from '../lib/format';
 import { isLowStock, isSoldOut, stockOf } from '../lib/pricing';
 import Price from './Price';
+import { productPath } from '../lib/paths';
 import ProductImage from './ProductImage';
 import { BagIcon } from './Icons';
 
@@ -14,10 +15,10 @@ const ProductCard = ({ plant }) => {
 
   return (
     <article className="group relative flex flex-col bg-paper rounded-3xl overflow-hidden border border-sand transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-20px_rgba(29,53,39,0.35)]">
-      <Link to={`/product/${plant.id}`} className="relative block" aria-label={plant.name}>
+      <Link to={productPath(plant)} className="relative block" aria-label={plant.name}>
         <ProductImage
           src={firstImage(plant)}
-          alt={plant.name}
+          alt={category ? `${plant.name} (${category})` : plant.name}
           className="aspect-[4/5]"
           imgClassName={`transition-transform duration-700 ease-out group-hover:scale-[1.06] ${soldOut ? 'grayscale-[60%] opacity-70' : ''}`}
         />
@@ -47,7 +48,7 @@ const ProductCard = ({ plant }) => {
       </div>
 
       <div className="flex flex-col gap-1 p-4 sm:p-5 flex-1">
-        <Link to={`/product/${plant.id}`} className="hover:text-moss transition-colors">
+        <Link to={productPath(plant)} className="hover:text-moss transition-colors">
           <h3 className="font-display text-lg font-semibold leading-snug line-clamp-1">{plant.name}</h3>
         </Link>
         {plant.description && (

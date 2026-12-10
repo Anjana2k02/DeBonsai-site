@@ -6,6 +6,10 @@ import { STORE, whatsappLink } from '../config/store';
 import { firstImage } from '../lib/format';
 import { isSoldOut, offerHref, offerLabel, timeLeft } from '../lib/pricing';
 import Price from '../components/Price';
+import { categoryPath, productPath } from '../lib/paths';
+import { faqJsonLd, homeSeo, itemListJsonLd } from '../lib/seo';
+import { useSeo } from '../lib/useSeo';
+import { homeFaqs } from '../data/content';
 import { ProductGrid } from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
 import SectionHeading, { Eyebrow } from '../components/SectionHeading';
@@ -27,14 +31,17 @@ const Hero = ({ featured }) => {
 
       <Container className="relative w-full py-16 grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
         <div className="flex flex-col items-start gap-7 animate-fade-up">
-          <Eyebrow light>Hand-selected bonsai, delivered to your door</Eyebrow>
-          <h1 className="font-display text-[44px] sm:text-6xl lg:text-[76px] font-semibold text-white leading-[1.02] tracking-tight">
+          <h1 className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.2em] text-sage">
+            <span className="w-6 h-px bg-sage" />
+            Bonsai trees &amp; indoor plants in Sri Lanka
+          </h1>
+          <p className="font-display text-[44px] sm:text-6xl lg:text-[76px] font-semibold text-white leading-[1.02] tracking-tight">
             Living art,
             <br />
             <span className="italic text-sage">grown with patience.</span>
-          </h1>
+          </p>
           <p className="text-cream/80 text-lg leading-relaxed max-w-[520px]">
-            Bring the beauty, tranquility, and structured elegance of ancient living sculptures into your home. A gift that keeps growing for decades.
+            Hand-selected bonsai trees, Pothos, money plants and easy-care indoor plants for Sri Lankan homes and offices. Choose your favourites and get a free quotation.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to="/shop" className="group inline-flex items-center gap-2 bg-clay hover:bg-clay-dark text-white font-semibold px-8 py-4 rounded-full shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5">
@@ -57,7 +64,7 @@ const Hero = ({ featured }) => {
         {featured && (
           <div className="hidden lg:block justify-self-end w-full max-w-[380px] animate-fade-up [animation-delay:200ms]">
             <div className="bg-cream/95 backdrop-blur rounded-[28px] p-4 shadow-2xl shadow-black/30 rotate-[1.5deg] hover:rotate-0 transition-transform duration-500">
-              <Link to={`/product/${featured.id}`}>
+              <Link to={productPath(featured)}>
                 <ProductImage src={firstImage(featured)} alt={featured.name} className="aspect-square rounded-[20px]" loading="eager" />
               </Link>
               <div className="px-2 pt-4 pb-1 flex items-end justify-between gap-3">
@@ -65,7 +72,7 @@ const Hero = ({ featured }) => {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-clay">
                     {featured.pricing.onSale ? `Save ${featured.pricing.percentOff}%` : featured.is_featured ? 'Featured tree' : 'Just arrived'}
                   </p>
-                  <Link to={`/product/${featured.id}`} className="font-display text-xl font-semibold text-forest line-clamp-1 hover:text-moss">
+                  <Link to={productPath(featured)} className="font-display text-xl font-semibold text-forest line-clamp-1 hover:text-moss">
                     {featured.name}
                   </Link>
                   <Price pricing={featured.pricing} />
@@ -126,7 +133,7 @@ const Categories = ({ plantList, categoryList }) => {
       />
       <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:overflow-visible">
         {tiles.slice(0, 8).map((t) => (
-          <Link key={t.name} to={`/shop?category=${encodeURIComponent(t.name)}`} className="group relative snap-start flex-shrink-0 w-[62%] sm:w-auto aspect-[4/5] rounded-3xl overflow-hidden">
+          <Link key={t.name} to={categoryPath(t.name)} className="group relative snap-start flex-shrink-0 w-[62%] sm:w-auto aspect-[4/5] rounded-3xl overflow-hidden">
             <div className="absolute inset-0">
               <ProductImage src={t.image} alt={t.name} className="w-full h-full" imgClassName="transition-transform duration-700 group-hover:scale-110" />
             </div>
@@ -215,14 +222,58 @@ const GiftBanner = () => {
   );
 };
 
-const faqs = [
-  { q: 'How do I buy a bonsai?', a: 'Add the plants you like to your cart and send us a quotation request with your name and phone number. We contact you with the final price, availability and delivery options. No account is needed.' },
-  { q: 'Do I pay on the website?', a: 'No. There are no online payments. Requesting a quotation is free and there is no commitment. Payment is arranged directly with us once you decide to go ahead.' },
-  { q: 'How does delivery work?', a: 'We include delivery options in your quotation based on your location. Every tree is carefully packed so it arrives healthy.' },
-  { q: 'Is a bonsai suitable for a beginner?', a: 'Yes. Many of our trees are hardy and forgiving. Each order comes with care guidance, and you can read our full care guide or simply ask us for advice anytime.' },
-  { q: 'Can I keep my bonsai indoors?', a: 'Some species thrive indoors near a bright window while others prefer to live outside. Tell us where you plan to keep it and we will recommend the right tree.' },
-  { q: 'Can I order a bonsai as a gift?', a: 'Absolutely. Mention it in the message of your quotation request, with any special wishes, and we will take care of the rest.' },
-];
+
+// Keyword-rich introduction for search engines and new visitors.
+const PlantGuide = () => {
+  const cards = [
+    {
+      title: 'Bonsai trees',
+      text: 'Living sculptures shaped over years. Choose from formal upright, informal, cascade and mini bonsai, each one hand-selected for a healthy root system and beautiful form.',
+      to: '/shop',
+      cta: 'Shop bonsai',
+    },
+    {
+      title: 'Pothos & money plants',
+      text: 'The Pothos (Epipremnum aureum), known in Sri Lanka as the money plant, is one of the easiest indoor plants to grow: it trails or climbs and tolerates lower light.',
+      to: '/shop?q=pothos',
+      cta: 'Find Pothos',
+    },
+    {
+      title: 'Indoor plants',
+      text: 'Bring calm, colour and cleaner-feeling air into your living room, bedroom or office with low-maintenance houseplants suited to the Sri Lankan climate.',
+      to: '/shop?placement=Indoor',
+      cta: 'Shop indoor plants',
+    },
+  ];
+  return (
+    <Container className="pt-24">
+      <section aria-labelledby="plant-guide" className="rounded-[32px] bg-paper border border-sand p-6 sm:p-10 lg:p-14">
+        <div className="max-w-3xl flex flex-col gap-4">
+          <Eyebrow>Plants for every space</Eyebrow>
+          <h2 id="plant-guide" className="font-display text-3xl sm:text-4xl font-semibold text-forest leading-tight">
+            Bonsai, Pothos &amp; indoor plants in Sri Lanka
+          </h2>
+          <p className="text-ink/65 leading-relaxed">
+            De Bonsai brings the ancient art of bonsai and the simple joy of houseplants to homes and offices across Sri Lanka.
+            Whether you are looking for a statement bonsai tree, a lucky money plant for your desk or a low-light indoor plant
+            for your apartment, every plant is chosen by hand and comes with friendly care advice.
+          </p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-5 mt-10">
+          {cards.map((c) => (
+            <div key={c.title} className="bg-white rounded-3xl border border-sand p-6 flex flex-col gap-3">
+              <h3 className="font-display text-xl font-semibold text-forest">{c.title}</h3>
+              <p className="text-[15px] text-ink/65 leading-relaxed flex-1">{c.text}</p>
+              <Link to={c.to} className="inline-flex items-center gap-2 font-semibold text-clay hover:gap-3 transition-all w-fit">
+                {c.cta} <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+    </Container>
+  );
+};
 
 const FAQ = () => {
   const [open, setOpen] = useState(0);
@@ -236,7 +287,7 @@ const FAQ = () => {
           </a>
         </div>
         <div className="flex flex-col divide-y divide-sand border-y border-sand">
-          {faqs.map((f, i) => (
+          {homeFaqs.map((f, i) => (
             <div key={f.q}>
               <button
                 type="button"
@@ -313,6 +364,7 @@ const Offers = ({ offers, categoryList }) => {
 
 const Home = () => {
   const { plantList, loadingPlants, plantError, categoryList, offerList } = useStore();
+  useSeo({ ...homeSeo(), image: '/og-image.jpg', jsonLd: [faqJsonLd(homeFaqs), ...(plantList.length ? [itemListJsonLd(plantList)] : [])] });
   const newest = useMemo(() => plantList.slice(0, 8), [plantList]);
   const deals = useMemo(
     () => plantList.filter((p) => p.pricing.onSale && !isSoldOut(p)).sort((a, b) => b.pricing.percentOff - a.pricing.percentOff).slice(0, 4),
@@ -373,6 +425,7 @@ const Home = () => {
         </div>
       </Container>
 
+      <PlantGuide />
       <FAQ />
     </>
   );

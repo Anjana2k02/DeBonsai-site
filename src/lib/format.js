@@ -1,4 +1,4 @@
-import { STORE } from '../config/store';
+import { STORE } from '../config/store.js';
 
 export const priceValue = (price) => {
   const n = Number(String(price ?? '').replace(/[^\d.-]/g, ''));

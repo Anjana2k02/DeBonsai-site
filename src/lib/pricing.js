@@ -1,4 +1,5 @@
-import { dateValue, priceValue } from './format';
+import { dateValue, priceValue } from './format.js';
+import { categoryPath } from './paths.js';
 
 const num = (v) => (v === null || v === undefined || v === '' ? null : priceValue(v));
 
@@ -64,10 +65,10 @@ export const isLowStock = (plant) => {
 
 // Where an offer banner should take the customer.
 export const offerHref = (offer, categories = []) => {
-  if (offer.plant_id != null) return `/product/${offer.plant_id}`;
+  if (offer.plant_id != null) return `/product/${offer.plant_id}`; // the product page adds the name to the URL
   if (offer.category_id != null) {
     const cat = categories.find((c) => String(c.id) === String(offer.category_id));
-    if (cat) return `/shop?category=${encodeURIComponent(cat.name)}&sale=1`;
+    if (cat) return `${categoryPath(cat.name)}?sale=1`;
   }
   return '/shop?sale=1';
 };
