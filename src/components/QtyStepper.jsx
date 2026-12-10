@@ -1,6 +1,6 @@
 import { MinusIcon, PlusIcon } from './Icons';
 
-const QtyStepper = ({ value, onChange, min = 1, size = 'md' }) => {
+const QtyStepper = ({ value, onChange, min = 1, max = 99, size = 'md' }) => {
   const btn = size === 'sm' ? 'w-8 h-8' : 'w-11 h-11';
   return (
     <div className="inline-flex items-center rounded-full border border-sand bg-white">
@@ -19,7 +19,7 @@ const QtyStepper = ({ value, onChange, min = 1, size = 'md' }) => {
       <button
         type="button"
         onClick={() => onChange(value + 1)}
-        disabled={value >= 99}
+        disabled={value >= max}
         className={`${btn} flex items-center justify-center rounded-full text-ink/70 hover:bg-cream disabled:opacity-35`}
         aria-label="Increase quantity"
       >

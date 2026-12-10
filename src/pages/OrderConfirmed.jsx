@@ -19,6 +19,7 @@ const orderMessage = (o) =>
     '',
     ...o.items.map((i) => `• ${i.qty} × ${i.name}: ${formatPrice(i.price * i.qty)}`),
     '',
+    o.discount ? `Coupon ${o.coupon}: -${formatPrice(o.discount)}` : '',
     `Total: ${formatPrice(o.total)}${o.delivery === null ? ' (+ delivery)' : ''}`,
     `Payment: ${o.payment}`,
     '',
@@ -77,6 +78,12 @@ const OrderConfirmed = () => {
             </li>
           ))}
         </ul>
+        {order.discount > 0 && (
+          <div className="flex justify-between text-[15px] text-clay font-medium">
+            <span>Coupon ({order.coupon})</span>
+            <span>−{formatPrice(order.discount)}</span>
+          </div>
+        )}
         <div className="border-t border-sand pt-3 flex justify-between items-baseline">
           <span className="font-semibold">Total</span>
           <span className="text-xl font-bold text-forest">

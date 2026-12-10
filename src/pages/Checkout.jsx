@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { STORE } from '../config/store';
@@ -7,7 +7,7 @@ import supabase from '../lib/supabaseClient';
 import ProductImage from '../components/ProductImage';
 import QtyStepper from '../components/QtyStepper';
 import { FreeDeliveryProgress } from '../components/CartDrawer';
-import { BagIcon, LockIcon, TrashIcon, UserOffIcon } from '../components/Icons';
+import { BagIcon, CloseIcon, LockIcon, TagIcon, TrashIcon, UserOffIcon } from '../components/Icons';
 
 export const LAST_ORDER_KEY = 'debonsai-last-order';
 
@@ -37,8 +37,86 @@ const inputClass = (err) =>
     err ? 'border-red-400' : 'border-sand'
   }`;
 
+const checkCoupon = async (code, subtotal) => {
+  if (!supabase) throw new Error('Coupons are not available right now');
+  const { data, error } = await supabase.rpc('validate_coupon', { p_code: code, p_subtotal: subtotal });
+  if (error) throw new Error(error.code === 'P0001' ? error.message : 'Coupons are not available right now');
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error('This coupon code is not valid');
+  return { code: row.coupon_code, description: row.coupon_description, discount: Number(row.discount_amount) || 0 };
+};
+
+const CouponBox = ({ subtotal, coupon, setCoupon }) => {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const lastSubtotal = useRef(subtotal);
+
+  // Cart changed after applying a coupon: check it again (minimum order, % amount).
+  useEffect(() => {
+    if (!coupon || lastSubtotal.current === subtotal) return;
+    lastSubtotal.current = subtotal;
+    checkCoupon(coupon.code, subtotal)
+      .then(setCoupon)
+      .catch((e) => {
+        setCoupon(null);
+        setError(e.message);
+      });
+  }, [subtotal, coupon, setCoupon]);
+
+  const apply = async () => {
+    if (!code.trim()) return;
+    setBusy(true);
+    setError('');
+    try {
+      lastSubtotal.current = subtotal;
+      setCoupon(await checkCoupon(code.trim(), subtotal));
+      setCode('');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (coupon) {
+    return (
+      <div className="flex items-center gap-3 bg-mint/70 rounded-2xl px-4 py-3">
+        <TagIcon className="w-4 h-4 text-moss" />
+        <div className="flex-1 min-w-0 text-sm">
+          <p className="font-semibold text-forest">{coupon.code} applied</p>
+          {coupon.description && <p className="text-ink/60 truncate">{coupon.description}</p>}
+        </div>
+        <button type="button" onClick={() => setCoupon(null)} className="p-1 text-ink/45 hover:text-clay" aria-label="Remove coupon">
+          <CloseIcon className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex gap-2">
+        <input
+          value={code}
+          onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }}
+          placeholder="Coupon code"
+          className="flex-1 min-w-0 bg-white border border-sand rounded-full px-4 py-2.5 text-sm uppercase tracking-wide outline-none focus:border-moss"
+          aria-label="Coupon code"
+        />
+        <button type="button" onClick={apply} disabled={busy || !code.trim()} className="px-5 rounded-full bg-forest text-white text-sm font-semibold disabled:opacity-50">
+          {busy ? '…' : 'Apply'}
+        </button>
+      </div>
+      {error && <p className="text-xs text-red-600 px-2">{error}</p>}
+    </div>
+  );
+};
+
 const Checkout = () => {
-  const { items, subtotal, setQty, removeFromCart, clearCart } = useCart();
+  const { items, subtotal, savings, setQty, removeFromCart, clearCart } = useCart();
+  const [coupon, setCoupon] = useState(null);
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', city: '', notes: '', payment: STORE.paymentMethods[0].id });
   const [errors, setErrors] = useState({});
@@ -51,7 +129,8 @@ const Checkout = () => {
   };
 
   const delivery = deliveryFor(subtotal);
-  const total = subtotal + (delivery || 0);
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = subtotal - discount + (delivery || 0);
 
   const validate = () => {
     const e = {};
@@ -88,6 +167,8 @@ const Checkout = () => {
       payment: payment?.label || form.payment,
       items: items.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
       subtotal,
+      coupon: coupon?.code || null,
+      discount,
       delivery,
       total,
     };
@@ -107,9 +188,19 @@ const Checkout = () => {
         subtotal: order.subtotal,
         delivery_fee: order.delivery,
         total: order.total,
+        ...(order.coupon ? { coupon_code: order.coupon, discount: order.discount } : {}),
       });
       saved = !error;
-      if (error) console.error('Order save failed:', error.message);
+      if (error) {
+        console.error('Order save failed:', error.message);
+        // The coupon became invalid (expired / used up) between applying and ordering.
+        if (error.code === 'P0001') {
+          setCoupon(null);
+          setSubmitting(false);
+          setSubmitError(`${error.message}. The coupon has been removed, please review your total and place the order again.`);
+          return;
+        }
+      }
     }
 
     // Without a saved order or WhatsApp, the order would be lost: keep the cart and ask the customer to contact us.
@@ -220,7 +311,7 @@ const Checkout = () => {
                     </button>
                   </div>
                   <div className="flex items-center justify-between">
-                    <QtyStepper size="sm" value={item.qty} onChange={(q) => setQty(item.id, q)} />
+                    <QtyStepper size="sm" value={item.qty} max={item.maxQty} onChange={(q) => setQty(item.id, q)} />
                     <span className="font-semibold text-forest text-sm">{formatPrice(item.price * item.qty)}</span>
                   </div>
                 </div>
@@ -228,11 +319,25 @@ const Checkout = () => {
             ))}
           </div>
 
+          <CouponBox subtotal={subtotal} coupon={coupon} setCoupon={setCoupon} />
+
           <dl className="border-t border-sand pt-4 flex flex-col gap-2.5 text-[15px]">
             <div className="flex justify-between">
               <dt className="text-ink/60">Subtotal</dt>
               <dd className="font-medium">{formatPrice(subtotal)}</dd>
             </div>
+            {savings > 0 && (
+              <div className="flex justify-between text-sm text-ink/50">
+                <dt>Sale savings included</dt>
+                <dd>{formatPrice(savings)}</dd>
+              </div>
+            )}
+            {discount > 0 && (
+              <div className="flex justify-between text-clay font-medium">
+                <dt>Coupon ({coupon.code})</dt>
+                <dd>−{formatPrice(discount)}</dd>
+              </div>
+            )}
             <div className="flex justify-between gap-4">
               <dt className="text-ink/60">Delivery</dt>
               <dd className="font-medium text-right">

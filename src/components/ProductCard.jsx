@@ -1,27 +1,41 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { firstImage, formatPrice, isNew } from '../lib/format';
+import { firstImage, isNew } from '../lib/format';
+import { isLowStock, isSoldOut, stockOf } from '../lib/pricing';
+import Price from './Price';
 import ProductImage from './ProductImage';
 import { BagIcon } from './Icons';
 
 const ProductCard = ({ plant }) => {
   const { addToCart } = useCart();
   const category = plant.categories?.name;
+  const { pricing } = plant;
+  const soldOut = isSoldOut(plant);
 
   return (
     <article className="group relative flex flex-col bg-paper rounded-3xl overflow-hidden border border-sand transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-20px_rgba(29,53,39,0.35)]">
-      <Link to={`/product/${plant.id}`} className="block" aria-label={plant.name}>
+      <Link to={`/product/${plant.id}`} className="relative block" aria-label={plant.name}>
         <ProductImage
           src={firstImage(plant)}
           alt={plant.name}
           className="aspect-[4/5]"
-          imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+          imgClassName={`transition-transform duration-700 ease-out group-hover:scale-[1.06] ${soldOut ? 'grayscale-[60%] opacity-70' : ''}`}
         />
+        {soldOut && (
+          <span className="absolute inset-x-0 bottom-0 bg-forest-deep/80 text-white text-center text-sm font-semibold py-2 tracking-wide">
+            Sold out
+          </span>
+        )}
       </Link>
 
       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none">
-        {isNew(plant.created_at) && (
-          <span className="bg-clay text-white text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">
+        {pricing.onSale && !soldOut && (
+          <span className="bg-clay text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+            -{pricing.percentOff}%
+          </span>
+        )}
+        {isNew(plant.created_at) && !pricing.onSale && (
+          <span className="bg-forest text-white text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">
             New
           </span>
         )}
@@ -40,16 +54,21 @@ const ProductCard = ({ plant }) => {
           <p className="text-[13px] text-ink/55 line-clamp-2 leading-relaxed">{plant.description}</p>
         )}
 
-        <div className="mt-auto pt-4 flex items-center justify-between gap-3">
-          <span className="text-xl font-bold text-forest tracking-tight">{formatPrice(plant.price)}</span>
+        {isLowStock(plant) && (
+          <p className="text-xs font-semibold text-clay mt-1">Only {stockOf(plant)} left</p>
+        )}
+
+        <div className="mt-auto pt-4 flex items-end justify-between gap-2">
+          <Price pricing={pricing} />
           <button
             type="button"
             onClick={() => addToCart(plant)}
-            className="inline-flex items-center gap-1.5 bg-forest text-white text-sm font-medium pl-3 pr-4 py-2.5 rounded-full transition-all hover:bg-clay active:scale-95"
-            aria-label={`Add ${plant.name} to cart`}
+            disabled={soldOut}
+            className="flex-shrink-0 inline-flex items-center gap-1.5 bg-forest text-white text-sm font-medium pl-3 pr-4 py-2.5 rounded-full transition-all hover:bg-clay active:scale-95 disabled:bg-ink/20 disabled:hover:bg-ink/20 disabled:active:scale-100"
+            aria-label={soldOut ? `${plant.name} is sold out` : `Add ${plant.name} to cart`}
           >
             <BagIcon className="w-4 h-4" />
-            Add
+            {soldOut ? 'Sold' : 'Add'}
           </button>
         </div>
       </div>
@@ -68,10 +87,10 @@ export const ProductCardSkeleton = () => (
   </div>
 );
 
-export const ProductGrid = ({ plants, loading, error, skeletons = 8, empty }) => {
+export const ProductGrid = ({ plants, loading, error, skeletons = 8, empty, columns = 'xl:grid-cols-4' }) => {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+      <div className={`grid grid-cols-2 lg:grid-cols-3 ${columns} gap-4 sm:gap-6`}>
         {Array.from({ length: skeletons }, (_, i) => <ProductCardSkeleton key={i} />)}
       </div>
     );
@@ -87,7 +106,7 @@ export const ProductGrid = ({ plants, loading, error, skeletons = 8, empty }) =>
   if (plants.length === 0) return empty || null;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+    <div className={`grid grid-cols-2 lg:grid-cols-3 ${columns} gap-4 sm:gap-6`}>
       {plants.map((plant) => <ProductCard key={plant.id} plant={plant} />)}
     </div>
   );

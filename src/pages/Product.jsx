@@ -3,13 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
 import { STORE, whatsappLink } from '../config/store';
-import { formatPrice, isNew, priceValue } from '../lib/format';
+import { formatPrice, isNew } from '../lib/format';
+import { isLowStock, isSoldOut, maxQtyFor, offerLabel, stockOf, timeLeft } from '../lib/pricing';
+import Price from '../components/Price';
 import ProductImage from '../components/ProductImage';
 import QtyStepper from '../components/QtyStepper';
 import { ProductGrid } from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
 import { careEssentials } from '../components/CareTips';
-import { BagIcon, BoxIcon, ChevronDownIcon, LeafIcon, ShieldIcon, UserOffIcon, WhatsAppIcon } from '../components/Icons';
+import { BagIcon, BoxIcon, ClockIcon, TagIcon, ChevronDownIcon, LeafIcon, ShieldIcon, UserOffIcon, WhatsAppIcon } from '../components/Icons';
 
 const Accordion = ({ title, children, defaultOpen = false }) => {
   const [open, setOpen] = useState(defaultOpen);
@@ -82,7 +84,21 @@ const Product = () => {
 
   const images = Array.isArray(plant.images) && plant.images.length ? plant.images : [null];
   const category = plant.categories?.name;
-  const wa = whatsappLink(`Hi ${STORE.name}, I'm interested in "${plant.name}" (${formatPrice(plant.price)}). Is it available?`);
+  const { pricing } = plant;
+  const soldOut = isSoldOut(plant);
+  const maxQty = maxQtyFor(plant);
+  const offerLeft = pricing.offer && timeLeft(pricing.offer.ends_at);
+  const details = [
+    ['Size', plant.size],
+    ['Care level', plant.care_level],
+    ['Placement', plant.placement],
+    ['Age', plant.age_years ? `${plant.age_years} years` : null],
+  ].filter(([, v]) => v);
+  const wa = whatsappLink(
+    soldOut
+      ? `Hi ${STORE.name}, "${plant.name}" is sold out. Do you have a similar tree available?`
+      : `Hi ${STORE.name}, I'm interested in "${plant.name}" (${formatPrice(pricing.price)}). Is it available?`
+  );
 
   const buyNow = () => {
     addToCart(plant, qty, { openDrawer: false });
@@ -128,32 +144,71 @@ const Product = () => {
           <div className="flex flex-col gap-6 lg:pt-4">
             <div className="flex flex-wrap gap-2">
               {category && <span className="bg-mint text-moss text-xs font-semibold px-3 py-1.5 rounded-full">{category}</span>}
+              {pricing.onSale && <span className="bg-clay text-white text-xs font-bold px-3 py-1.5 rounded-full">Save {pricing.percentOff}%</span>}
               {isNew(plant.created_at) && <span className="bg-clay text-white text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full">New arrival</span>}
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl font-semibold text-forest leading-[1.08] tracking-tight">{plant.name}</h1>
 
-            <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-forest">{formatPrice(plant.price)}</span>
-              <span className="text-sm text-ink/50">One of a kind tree</span>
+            <div className="flex flex-col gap-2">
+              <Price pricing={pricing} size="lg" />
+              {pricing.onSale && (
+                <p className="text-sm font-medium text-clay">You save {formatPrice(pricing.original - pricing.price)}</p>
+              )}
             </div>
+
+            {pricing.offer && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-clay/10 text-clay-dark rounded-2xl px-4 py-3 text-sm">
+                <TagIcon className="w-4 h-4" />
+                <span><strong>{offerLabel(pricing.offer)}</strong> · {pricing.offer.title}</span>
+                {offerLeft && <span className="inline-flex items-center gap-1 text-clay-dark/80"><ClockIcon className="w-4 h-4" /> Ends in {offerLeft}</span>}
+              </div>
+            )}
+
+            {soldOut ? (
+              <p className="text-sm font-semibold text-ink/60">This tree is sold out.</p>
+            ) : isLowStock(plant) ? (
+              <p className="text-sm font-semibold text-clay">Hurry, only {stockOf(plant)} left in stock</p>
+            ) : stockOf(plant) !== null ? (
+              <p className="text-sm font-medium text-moss">In stock, ready to ship</p>
+            ) : null}
 
             {plant.description && <p className="text-ink/70 leading-relaxed text-[16px] whitespace-pre-line">{plant.description}</p>}
 
+            {details.length > 0 && (
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {details.map(([k, v]) => (
+                  <div key={k} className="bg-paper border border-sand rounded-2xl px-4 py-3">
+                    <dt className="text-xs text-ink/50">{k}</dt>
+                    <dd className="font-semibold text-forest">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
             <div className="flex flex-col gap-3 bg-paper border border-sand rounded-3xl p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <QtyStepper value={qty} onChange={setQty} />
-                <button
-                  type="button"
-                  onClick={() => addToCart(plant, qty)}
-                  className="flex-1 min-w-[180px] h-12 inline-flex items-center justify-center gap-2 bg-forest hover:bg-moss text-white font-semibold rounded-full transition-colors"
-                >
-                  <BagIcon className="w-5 h-5" /> Add to cart
-                </button>
-              </div>
-              <button type="button" onClick={buyNow} className="h-12 bg-clay hover:bg-clay-dark text-white font-semibold rounded-full transition-colors">
-                Buy it now: {formatPrice(priceValue(plant.price) * qty)}
-              </button>
+              {!soldOut && (
+                <>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <QtyStepper value={qty} onChange={setQty} max={maxQty} />
+                    <button
+                      type="button"
+                      onClick={() => addToCart(plant, qty)}
+                      className="flex-1 min-w-[180px] h-12 inline-flex items-center justify-center gap-2 bg-forest hover:bg-moss text-white font-semibold rounded-full transition-colors"
+                    >
+                      <BagIcon className="w-5 h-5" /> Add to cart
+                    </button>
+                  </div>
+                  <button type="button" onClick={buyNow} className="h-12 bg-clay hover:bg-clay-dark text-white font-semibold rounded-full transition-colors">
+                    Buy it now: {formatPrice(pricing.price * qty)}
+                  </button>
+                </>
+              )}
+              {soldOut && (
+                <Link to={category ? `/shop?category=${encodeURIComponent(category)}&stock=1` : '/shop?stock=1'} className="h-12 inline-flex items-center justify-center bg-forest hover:bg-moss text-white font-semibold rounded-full transition-colors">
+                  See similar trees in stock
+                </Link>
+              )}
               {wa && (
                 <a href={wa} target="_blank" rel="noreferrer" className="h-12 inline-flex items-center justify-center gap-2 border border-[#25D366] text-[#128C7E] font-medium rounded-full hover:bg-[#25D366]/10 transition-colors">
                   <WhatsAppIcon className="w-5 h-5" /> Ask about this tree
@@ -204,10 +259,10 @@ const Product = () => {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur border-t border-sand px-4 py-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-ink/55 line-clamp-1">{plant.name}</p>
-          <p className="font-bold text-forest">{formatPrice(plant.price)}</p>
+          <Price pricing={pricing} size="sm" />
         </div>
-        <button type="button" onClick={() => addToCart(plant, qty)} className="h-12 px-6 inline-flex items-center gap-2 bg-clay text-white font-semibold rounded-full">
-          <BagIcon className="w-5 h-5" /> Add to cart
+        <button type="button" onClick={() => addToCart(plant, qty)} disabled={soldOut} className="disabled:bg-ink/25 h-12 px-6 inline-flex items-center gap-2 bg-clay text-white font-semibold rounded-full">
+          <BagIcon className="w-5 h-5" /> {soldOut ? 'Sold out' : 'Add to cart'}
         </button>
       </div>
       <div className="lg:hidden h-16" />

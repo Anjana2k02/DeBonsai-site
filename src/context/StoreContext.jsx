@@ -1,15 +1,17 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import supabase from '../lib/supabaseClient';
+import { computePricing, isOfferRunning } from '../lib/pricing';
 
 const StoreContext = createContext(null);
 
 export const useStore = () => useContext(StoreContext);
 
 const StoreContextProvider = ({ children }) => {
-  const [plantList, setPlantList] = useState([]);
+  const [rawPlants, setRawPlants] = useState([]);
   const [loadingPlants, setLoadingPlants] = useState(true);
   const [plantError, setPlantError] = useState('');
   const [categoryList, setCategoryList] = useState([]);
+  const [offerList, setOfferList] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -21,20 +23,25 @@ const StoreContextProvider = ({ children }) => {
         return;
       }
 
-      const [plants, categories] = await Promise.all([
+      const [plants, categories, offers] = await Promise.all([
         supabase.from('plants').select('*, categories(*)').order('created_at', { ascending: false }),
         supabase.from('categories').select('*').order('name', { ascending: true }),
+        // The offers table is optional: if it does not exist yet the shop still works.
+        supabase.from('offers').select('*').order('priority', { ascending: false }),
       ]);
 
       if (!isMounted) return;
 
       if (plants.error) {
         setPlantError(plants.error.message || 'Failed to load plants');
-        setPlantList([]);
+        setRawPlants([]);
       } else {
-        setPlantList(plants.data || []);
+        setRawPlants((plants.data || []).filter((p) => p.is_active !== false));
       }
-      setCategoryList(categories.error ? [] : categories.data || []);
+
+      const cats = categories.error ? [] : categories.data || [];
+      setCategoryList([...cats].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || String(a.name).localeCompare(b.name)));
+      setOfferList(offers.error ? [] : (offers.data || []).filter((o) => isOfferRunning(o)));
       setLoadingPlants(false);
     };
 
@@ -49,8 +56,14 @@ const StoreContextProvider = ({ children }) => {
     };
   }, []);
 
+  // Attach the final price (sale price / best running offer) to every plant.
+  const plantList = useMemo(
+    () => rawPlants.map((p) => ({ ...p, pricing: computePricing(p, offerList) })),
+    [rawPlants, offerList]
+  );
+
   return (
-    <StoreContext.Provider value={{ plantList, loadingPlants, plantError, categoryList }}>
+    <StoreContext.Provider value={{ plantList, loadingPlants, plantError, categoryList, offerList }}>
       {children}
     </StoreContext.Provider>
   );

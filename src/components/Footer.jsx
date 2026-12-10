@@ -36,6 +36,7 @@ const Footer = () => {
             <ul className="flex flex-col gap-3 text-sm">
               <li><Link to="/shop" className="hover:text-sage transition-colors">All bonsai</Link></li>
               <li><Link to="/shop?sort=newest" className="hover:text-sage transition-colors">New arrivals</Link></li>
+              <li><Link to="/shop?sale=1" className="hover:text-sage transition-colors">Offers & deals</Link></li>
               <li><Link to="/shop?sort=price-asc" className="hover:text-sage transition-colors">Price: low to high</Link></li>
               <li><Link to="/checkout" className="hover:text-sage transition-colors">Checkout</Link></li>
             </ul>

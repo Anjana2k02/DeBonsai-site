@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
 import { STORE, whatsappLink } from '../config/store';
-import { firstImage, formatPrice } from '../lib/format';
+import { firstImage } from '../lib/format';
+import { isSoldOut, offerHref, offerLabel, timeLeft } from '../lib/pricing';
+import Price from '../components/Price';
 import { ProductGrid } from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
 import SectionHeading, { Eyebrow } from '../components/SectionHeading';
 import { CareEssentials } from '../components/CareTips';
 import {
-  ArrowRightIcon, BagIcon, BoxIcon, ChatIcon, ChevronDownIcon, GiftIcon, LeafIcon, ShieldIcon, TruckIcon, UserOffIcon, WhatsAppIcon,
+  ArrowRightIcon, BagIcon, ClockIcon, TagIcon, BoxIcon, ChatIcon, ChevronDownIcon, GiftIcon, LeafIcon, ShieldIcon, TruckIcon, UserOffIcon, WhatsAppIcon,
 } from '../components/Icons';
 
 const Container = ({ children, className = '' }) => (
@@ -60,13 +62,15 @@ const Hero = ({ featured }) => {
               </Link>
               <div className="px-2 pt-4 pb-1 flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-clay">Just arrived</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-clay">
+                    {featured.pricing.onSale ? `Save ${featured.pricing.percentOff}%` : featured.is_featured ? 'Featured tree' : 'Just arrived'}
+                  </p>
                   <Link to={`/product/${featured.id}`} className="font-display text-xl font-semibold text-forest line-clamp-1 hover:text-moss">
                     {featured.name}
                   </Link>
-                  <p className="text-lg font-bold text-forest">{formatPrice(featured.price)}</p>
+                  <Price pricing={featured.pricing} />
                 </div>
-                <button type="button" onClick={() => addToCart(featured)} className="w-12 h-12 flex-shrink-0 rounded-full bg-forest hover:bg-clay text-white flex items-center justify-center transition-colors" aria-label={`Add ${featured.name} to cart`}>
+                <button type="button" onClick={() => addToCart(featured)} disabled={isSoldOut(featured)} className="disabled:opacity-40 w-12 h-12 flex-shrink-0 rounded-full bg-forest hover:bg-clay text-white flex items-center justify-center transition-colors" aria-label={`Add ${featured.name} to cart`}>
                   <BagIcon />
                 </button>
               </div>
@@ -107,7 +111,7 @@ const Categories = ({ plantList, categoryList }) => {
   const tiles = categoryList
     .map((cat) => {
       const inCat = plantList.filter((p) => p.categories?.name === cat.name);
-      return { name: cat.name, count: inCat.length, image: inCat.map(firstImage).find(Boolean) };
+      return { name: cat.name, count: inCat.length, image: cat.image_url || inCat.map(firstImage).find(Boolean) };
     })
     .filter((t) => t.count > 0);
 
@@ -256,14 +260,91 @@ const FAQ = () => {
   );
 };
 
+const OfferCard = ({ offer, categoryList, large }) => {
+  const left = timeLeft(offer.ends_at);
+  return (
+    <Link
+      to={offerHref(offer, categoryList)}
+      className={`group relative overflow-hidden rounded-[28px] text-white flex flex-col justify-end ${large ? 'min-h-[320px] sm:min-h-[380px] p-8 sm:p-10' : 'min-h-[220px] p-7'} bg-gradient-to-br from-moss to-forest-deep`}
+    >
+      {offer.banner_image && (
+        <>
+          <img src={offer.banner_image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest-deep/40 to-transparent" />
+        </>
+      )}
+      {!offer.banner_image && <TagIcon className="absolute -right-6 -top-6 w-48 h-48 text-white/[0.06]" strokeWidth={1} />}
+      <div className="relative flex flex-col items-start gap-3">
+        <span className="bg-clay text-white font-bold text-sm px-3.5 py-1.5 rounded-full shadow">{offerLabel(offer)}</span>
+        <h3 className={`font-display font-semibold leading-tight ${large ? 'text-3xl sm:text-[40px]' : 'text-2xl'}`}>{offer.title}</h3>
+        {offer.description && <p className="text-white/80 max-w-md">{offer.description}</p>}
+        <div className="flex flex-wrap items-center gap-4 pt-1">
+          <span className="inline-flex items-center gap-2 font-semibold group-hover:gap-3 transition-all">
+            Shop the offer <ArrowRightIcon className="w-4 h-4" />
+          </span>
+          {left && (
+            <span className="inline-flex items-center gap-1.5 text-sm text-white/80 bg-white/10 backdrop-blur px-3 py-1 rounded-full">
+              <ClockIcon className="w-4 h-4" /> Ends in {left}
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+const Offers = ({ offers, categoryList }) => {
+  const shown = offers.filter((o) => o.show_banner !== false).slice(0, 3);
+  if (shown.length === 0) return null;
+  const [first, ...rest] = shown;
+  return (
+    <Container className="pt-16">
+      <div className={`grid gap-5 ${rest.length ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
+        <OfferCard offer={first} categoryList={categoryList} large />
+        {rest.length > 0 && (
+          <div className="grid gap-5">
+            {rest.map((o) => <OfferCard key={o.id} offer={o} categoryList={categoryList} />)}
+          </div>
+        )}
+      </div>
+    </Container>
+  );
+};
+
 const Home = () => {
-  const { plantList, loadingPlants, plantError, categoryList } = useStore();
+  const { plantList, loadingPlants, plantError, categoryList, offerList } = useStore();
   const newest = useMemo(() => plantList.slice(0, 8), [plantList]);
+  const deals = useMemo(
+    () => plantList.filter((p) => p.pricing.onSale && !isSoldOut(p)).sort((a, b) => b.pricing.percentOff - a.pricing.percentOff).slice(0, 4),
+    [plantList]
+  );
+  const featured = useMemo(
+    () => plantList.find((p) => p.is_featured && !isSoldOut(p)) || plantList.find((p) => !isSoldOut(p)) || plantList[0],
+    [plantList]
+  );
 
   return (
     <>
-      <Hero featured={plantList[0]} />
+      <Hero featured={featured} />
       <TrustStrip />
+      <Offers offers={offerList} categoryList={categoryList} />
+
+      {deals.length > 0 && (
+        <Container className="pt-24">
+          <SectionHeading
+            eyebrow="Deals"
+            title="On sale now"
+            text="Special prices on hand-selected trees, while they last."
+            action={
+              <Link to="/shop?sale=1" className="inline-flex items-center gap-2 font-semibold text-clay border-b-2 border-clay pb-0.5 hover:text-clay-dark transition-colors w-fit">
+                View all offers <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            }
+          />
+          <ProductGrid plants={deals} />
+        </Container>
+      )}
+
       <Categories plantList={plantList} categoryList={categoryList} />
 
       <Container className="pt-24">

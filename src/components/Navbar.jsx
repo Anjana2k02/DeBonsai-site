@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useStore } from '../context/StoreContext';
+import { offerHref, offerLabel } from '../lib/pricing';
 import Logo from './Logo';
-import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from './Icons';
+import { BagIcon, CloseIcon, MenuIcon, SearchIcon, TagIcon } from './Icons';
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -12,7 +14,21 @@ const links = [
   { to: '#contact', label: 'Contact', hash: true },
 ];
 
-const AnnouncementBar = () => (
+const AnnouncementBar = () => {
+  const { offerList, categoryList } = useStore();
+  const offer = offerList.find((o) => o.show_banner !== false);
+  if (offer) {
+    return (
+      <Link to={offerHref(offer, categoryList)} className="block bg-clay text-white text-[12.5px] sm:text-[13px] hover:bg-clay-dark transition-colors">
+        <div className="max-w-[1400px] mx-auto px-4 py-2 flex items-center justify-center gap-2 text-center">
+          <TagIcon className="w-3.5 h-3.5 flex-shrink-0" />
+          <span><strong>{offerLabel(offer)}</strong> · {offer.title}</span>
+          <span className="hidden sm:inline underline underline-offset-2 font-semibold">Shop now</span>
+        </div>
+      </Link>
+    );
+  }
+  return (
   <div className="bg-forest-deep text-cream/90 text-[12.5px] sm:text-[13px]">
     <div className="max-w-[1400px] mx-auto px-4 py-2 flex items-center justify-center gap-x-6 gap-y-1 flex-wrap text-center">
       <span>🌿 No account needed: order in under a minute</span>
@@ -22,10 +38,13 @@ const AnnouncementBar = () => (
       <span className="hidden lg:inline">Free care advice with every tree</span>
     </div>
   </div>
-);
+  );
+};
 
 const Navbar = () => {
   const { count, openDrawer } = useCart();
+  const { plantList } = useStore();
+  const hasDeals = plantList.some((p) => p.pricing.onSale);
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -85,7 +104,14 @@ const Navbar = () => {
             <Logo />
           </div>
 
-          <div className="hidden md:flex items-center gap-8">{links.map((l) => renderLink(l))}</div>
+          <div className="hidden md:flex items-center gap-8">
+            {links.map((l) => renderLink(l))}
+            {hasDeals && (
+              <Link to="/shop?sale=1" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-clay hover:text-clay-dark">
+                <TagIcon className="w-4 h-4" /> Offers
+              </Link>
+            )}
+          </div>
 
           <div className="flex items-center gap-1.5">
             <button
@@ -144,7 +170,14 @@ const Navbar = () => {
                 <CloseIcon className="w-6 h-6" />
               </button>
             </div>
-            <div className="flex flex-col divide-y divide-sand">{links.map((l) => renderLink(l, true))}</div>
+            <div className="flex flex-col divide-y divide-sand">
+              {links.map((l) => renderLink(l, true))}
+              {hasDeals && (
+                <Link to="/shop?sale=1" className="py-3 text-lg font-semibold text-clay flex items-center gap-2">
+                  <TagIcon className="w-5 h-5" /> Offers
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       )}

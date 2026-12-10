@@ -32,7 +32,7 @@ export const FreeDeliveryProgress = ({ subtotal }) => {
 };
 
 const CartDrawer = () => {
-  const { items, count, subtotal, setQty, removeFromCart, drawerOpen, closeDrawer } = useCart();
+  const { items, count, subtotal, savings, setQty, removeFromCart, drawerOpen, closeDrawer } = useCart();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -100,8 +100,13 @@ const CartDrawer = () => {
                       </button>
                     </div>
                     <div className="mt-auto pt-2 flex items-center justify-between">
-                      <QtyStepper size="sm" value={item.qty} onChange={(q) => setQty(item.id, q)} />
-                      <span className="font-semibold text-forest">{formatPrice(item.price * item.qty)}</span>
+                      <QtyStepper size="sm" value={item.qty} max={item.maxQty} onChange={(q) => setQty(item.id, q)} />
+                      <span className="text-right leading-tight">
+                        <span className="block font-semibold text-forest">{formatPrice(item.price * item.qty)}</span>
+                        {item.originalPrice > item.price && (
+                          <span className="block text-xs text-ink/40 line-through">{formatPrice(item.originalPrice * item.qty)}</span>
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -113,7 +118,13 @@ const CartDrawer = () => {
                 <span className="text-ink/60">Subtotal</span>
                 <span className="text-2xl font-bold text-forest">{formatPrice(subtotal)}</span>
               </div>
-              <p className="text-xs text-ink/50">Delivery is calculated at checkout. No account needed.</p>
+              {savings > 0 && (
+                <p className="text-sm font-semibold text-clay flex justify-between">
+                  <span>You&apos;re saving</span>
+                  <span>{formatPrice(savings)}</span>
+                </p>
+              )}
+              <p className="text-xs text-ink/50">Delivery and coupon codes at checkout. No account needed.</p>
               <button type="button" onClick={goCheckout} className="w-full bg-clay hover:bg-clay-dark text-white font-semibold py-4 rounded-full transition-colors flex items-center justify-center gap-2">
                 <LockIcon className="w-4 h-4" />
                 Checkout securely

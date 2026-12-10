@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useStore } from './StoreContext';
-import { firstImage, priceValue } from '../lib/format';
+import { firstImage } from '../lib/format';
+import { computePricing, maxQtyFor } from '../lib/pricing';
 
 const CartContext = createContext(null);
 const STORAGE_KEY = 'debonsai-cart';
@@ -16,14 +17,20 @@ const readStoredCart = () => {
   }
 };
 
-const toCartItem = (plant, qty) => ({
-  id: plant.id,
-  name: plant.name,
-  price: priceValue(plant.price),
-  image: firstImage(plant),
-  category: plant.categories?.name || '',
-  qty,
-});
+const toCartItem = (plant, qty) => {
+  const pricing = plant.pricing || computePricing(plant);
+  const maxQty = maxQtyFor(plant);
+  return {
+    id: plant.id,
+    name: plant.name,
+    price: pricing.price,
+    originalPrice: pricing.original,
+    image: firstImage(plant),
+    category: plant.categories?.name || '',
+    maxQty,
+    qty: Math.min(qty, maxQty),
+  };
+};
 
 const CartContextProvider = ({ children }) => {
   const { plantList, loadingPlants, plantError } = useStore();
@@ -41,16 +48,18 @@ const CartContextProvider = ({ children }) => {
     setItems((prev) =>
       prev.flatMap((item) => {
         const plant = plantList.find((p) => String(p.id) === String(item.id));
-        return plant ? [toCartItem(plant, item.qty)] : [];
+        if (!plant || maxQtyFor(plant) === 0) return [];
+        return [toCartItem(plant, item.qty)];
       })
     );
   }, [plantList, loadingPlants, plantError]);
 
   const addToCart = useCallback((plant, qty = 1, { openDrawer = true } = {}) => {
+    if (maxQtyFor(plant) === 0) return;
     setItems((prev) => {
       const existing = prev.find((i) => String(i.id) === String(plant.id));
       if (existing) {
-        return prev.map((i) => (i === existing ? { ...i, qty: Math.min(i.qty + qty, 99) } : i));
+        return prev.map((i) => (i === existing ? toCartItem(plant, i.qty + qty) : i));
       }
       return [...prev, toCartItem(plant, qty)];
     });
@@ -61,7 +70,7 @@ const CartContextProvider = ({ children }) => {
     setItems((prev) =>
       qty <= 0
         ? prev.filter((i) => String(i.id) !== String(id))
-        : prev.map((i) => (String(i.id) === String(id) ? { ...i, qty: Math.min(qty, 99) } : i))
+        : prev.map((i) => (String(i.id) === String(id) ? { ...i, qty: Math.min(qty, i.maxQty ?? 99) } : i))
     );
   }, []);
 
@@ -76,6 +85,7 @@ const CartContextProvider = ({ children }) => {
       items,
       count: items.reduce((sum, i) => sum + i.qty, 0),
       subtotal: items.reduce((sum, i) => sum + i.price * i.qty, 0),
+      savings: items.reduce((sum, i) => sum + Math.max((i.originalPrice ?? i.price) - i.price, 0) * i.qty, 0),
       addToCart,
       setQty,
       removeFromCart,
